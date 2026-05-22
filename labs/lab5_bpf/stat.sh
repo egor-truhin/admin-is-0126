@@ -16,7 +16,7 @@ cat > /tmp/stat.bt <<'EOF'
 tracepoint:sched:sched_process_fork
 {
     // Добавляем информацию о родительском процессе в map с увеличенным счетчиком для каждого события появления
-    @spawn[args->parent_pid, str(args->parent_comm)] += 1;
+    @spawn[args->parent_pid, args->parent_comm] += 1;
 }
 
 // BEGIN блок выполняется один раз при старте скрипта

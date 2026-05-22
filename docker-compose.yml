@@ -21,7 +21,7 @@ services:
     tty: true
     # Монтируем volumes
     volumes:
-      - ./Labs:/home/Labs # Каталог с лабораторными
+      - ./labs:/home/labs # Каталог с лабораторными
       - /etc/localtime:/etc/localtime:ro # Синхронизация времени контейнера с хостом, ro - доступ только для чтения, чтобы избежать изменения файлов хоста
       - /sys:/sys # Нужно для eBPF
       - /usr/src:/usr/src:ro  # Kernel headers для eBPF

@@ -5,6 +5,8 @@ FROM debian:12
 ENV DEBIAN_FRONTEND=noninteractive
 
 # Устанавливаем необходимые пакеты:
+# coreutils - mkdir, date, basename, dirname ...
+# tar - архиватор
 # cron - планировщик задач
 # curl - HTTP-клиент для тестирования
 # nginx - веб-сервер
@@ -14,6 +16,8 @@ ENV DEBIAN_FRONTEND=noninteractive
 # bpftrace - eBPF tracing
 RUN apt-get update && \
     apt-get install -y \
+    coreutils \
+    tar \
     cron \
     curl \
     nginx \

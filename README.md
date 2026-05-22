@@ -10,21 +10,31 @@
 ---
 
 > ## Стек
-> - Docker Desktop для Windows
-> - Docker 29.1.2
-> - Debian 12
-> - bash 5.3.0
+> - Docker Desktop для Windows 4.74.0
+> - Docker 29.4.3
+> - bash 4.4.23
+> - Debian 12 (bash 5.2.15)
 
 ## Запуск
+Сначала запустить Docker Desktop, в bash перейти в корень проекта.
 ```bash
- sudo chmod +x ./run.sh # Сделать скрипт исполняемым
+./build.sh # запустить сборку
+
+./run.sh # запустить контейнер
+
+docker ps # посмотреть список контейнеров
 ```
+
+![img.png](img/start.png)
+
 ```bash
- sudo ./run.sh
+docker exec -it ais-container bash # Зайти внутрь контейнера 
+# (а можно открыть контейнер прямо в Docker Desktop, там тоже есть консоль)
 ```
+
 ## Остановка
 ```bash
- sudo ./stop.sh
+./stop.sh
 ```
 ---
 
@@ -41,9 +51,6 @@
 - Выводит результат с IP-адресом и CIDR маски.
 
 ### Использование
-```bash
-chmod +x /home/labs/lab1_ip/ip.sh
-```
 ```bash
 /home/labs/lab1_ip/ip.sh 192.168.0.1
 ```
@@ -66,6 +73,8 @@ chmod +x /home/labs/lab1_ip/ip.sh
 192.168.0.1/24
 ```
 
+![img.png](img/ip.png)
+
 ---
 
 ## Лабораторная 2. Backup
@@ -83,9 +92,6 @@ chmod +x /home/labs/lab1_ip/ip.sh
 
 
 ### Использование
-```bash
-chmod +x /home/labs/lab2_backup/backup.sh
-```
 ```bash
 /home/labs/lab2_backup/backup.sh /home/labs/lab2_backup/files/
 ```
@@ -108,17 +114,16 @@ Backup created: /home/backups/test1-2026-05-12-22:30.tgz
 [!IMPORTANT]
 ### Использование
 ```bash
-chmod +x /home/labs/lab3_backup_cron/cron.sh
-```
-```bash
-/home/labs/lab3_backup_cron/cron.sh /home/labs/lab3_backup_cron/TestFiles2/
+/home/labs/lab3_backup_cron/cron.sh /home/labs/lab3_backup_cron/files/
 ```
 
 ### Пример вывода
 ```
 Starting periodic command scheduler: cron.
-Cron backup job is installed to run every 5 minutes to directory: /home/labs/lab3_backup_cron/TestFiles2/
+Cron backup job is installed to run every 5 minutes to directory: /home/labs/lab3_backup_cron/files/
 ```
+
+![img.png](img/cron.png)
 
 ---
 
@@ -131,12 +136,12 @@ Cron backup job is installed to run every 5 minutes to directory: /home/labs/lab
 
 ### Решение:
 Реализован скрипт, который настраивает `iptables` в контейнере `Docker` с двумя сетевыми адаптерами в соответствии с пунктами в задании.
-Для проверки был также реализован контейнер `ais-lab4-tester` чтобы с него можно было делать запросы `curl` и подключение через `ssh`.
+Для проверки был также реализован контейнер `ais-lab4-container` чтобы с него можно было делать запросы `curl` и подключение через `ssh`.
 
 
 ### Использование
 При старте контейнер сразу запускает скрипт с настройкой `iptables`. Ниже написаны команды для проверки конфигурации сетевых адаптеров.
-Команды следует начать выполнять из контейнера `ais-debian`, который сразу подключается к терминалу при запуске скрипта `run.sh`
+Команды следует начать выполнять из контейнера `ais-container`, который сразу подключается к терминалу при запуске скрипта `run.sh`
 ```bash
 ip addr show # Вывести информацию о сетевых интерфейсах
 ```
@@ -150,7 +155,7 @@ iptables -t nat -L PREROUTING -v -n # Вывести правила перена
 exit # Выйти из контейнера
 ```
 ```bash
-sudo docker exec -it ais-lab4-tester bash # Зайти в контейнер для тестирования
+sudo docker exec -it ais-lab4-container bash # Зайти в контейнер для тестирования
 ```
 ```bash
 curl http://172.10.0.10 # Запрос к nginx через eth0 (Разрешено)
@@ -172,19 +177,19 @@ ssh root@172.11.0.10 # Подключиться к shh через eth1 (Разр
  
 ```
 1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
-     link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
-     inet 127.0.0.1/8 scope host lo
-        valid_lft forever preferred_lft forever
-     inet6 ::1/128 scope host 
-        valid_lft forever preferred_lft forever
-2: eth0@if370: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default 
-     link/ether f2:b6:b1:74:ab:7b brd ff:ff:ff:ff:ff:ff link-netnsid 0
-     inet 172.10.0.10/24 brd 172.10.0.255 scope global eth0
-        valid_lft forever preferred_lft forever
-3: eth1@if371: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default 
-     link/ether 86:9d:d1:eb:73:0e brd ff:ff:ff:ff:ff:ff link-netnsid 0
-     inet 172.11.0.10/24 brd 172.11.0.255 scope global eth1
-        valid_lft forever preferred_lft forever
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host
+       valid_lft forever preferred_lft forever
+2: eth0@if76: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default
+    link/ether a6:c7:ef:91:99:38 brd ff:ff:ff:ff:ff:ff link-netnsid 0
+    inet 172.11.0.10/24 brd 172.11.0.255 scope global eth0
+       valid_lft forever preferred_lft forever
+3: eth1@if78: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default
+    link/ether c6:92:47:4c:19:6b brd ff:ff:ff:ff:ff:ff link-netnsid 0
+    inet 172.10.0.10/24 brd 172.10.0.255 scope global eth1
+       valid_lft forever preferred_lft forever
 ```
 </details>
 
@@ -194,21 +199,21 @@ ssh root@172.11.0.10 # Подключиться к shh через eth1 (Разр
 
 ```
 Chain INPUT (policy ACCEPT 0 packets, 0 bytes)
-  pkts bytes target     prot opt in     out     source               destination         
-     0     0 ACCEPT     17   --  eth0   *       0.0.0.0/0            0.0.0.0/0            udp dpt:53
-     0     0 ACCEPT     6    --  eth0   *       0.0.0.0/0            0.0.0.0/0            tcp dpt:80
-     0     0 ACCEPT     0    --  *      *       0.0.0.0/0            0.0.0.0/0            state RELATED,ESTABLISHED
-     0     0 ACCEPT     0    --  lo     *       0.0.0.0/0            0.0.0.0/0           
-     0     0 DROP       0    --  eth0   *       0.0.0.0/0            0.0.0.0/0           
-     0     0 ACCEPT     6    --  eth1   *       0.0.0.0/0            0.0.0.0/0            tcp dpt:22
- 
+ pkts bytes target     prot opt in     out     source               destination
+    0     0 ACCEPT     17   --  eth0   *       0.0.0.0/0            0.0.0.0/0            udp dpt:53
+    0     0 ACCEPT     6    --  eth0   *       0.0.0.0/0            0.0.0.0/0            tcp dpt:80
+    0     0 ACCEPT     0    --  *      *       0.0.0.0/0            0.0.0.0/0            state RELATED,ESTABLISHED
+    0     0 ACCEPT     0    --  lo     *       0.0.0.0/0            0.0.0.0/0
+    0     0 DROP       0    --  eth0   *       0.0.0.0/0            0.0.0.0/0
+    0     0 ACCEPT     6    --  eth1   *       0.0.0.0/0            0.0.0.0/0            tcp dpt:22
+
 Chain FORWARD (policy ACCEPT 0 packets, 0 bytes)
-  pkts bytes target     prot opt in     out     source               destination         
-     0     0 ACCEPT     17   --  eth1   eth0    0.0.0.0/0            0.0.0.0/0            udp dpt:20000
- 
+ pkts bytes target     prot opt in     out     source               destination
+    0     0 ACCEPT     17   --  eth1   eth0    0.0.0.0/0            0.0.0.0/0            udp dpt:20000
+
 Chain OUTPUT (policy ACCEPT 0 packets, 0 bytes)
-  pkts bytes target     prot opt in     out     source               destination         
-     0     0 ACCEPT     0    --  *      lo      0.0.0.0/0            0.0.0.0/0
+ pkts bytes target     prot opt in     out     source               destination
+    0     0 ACCEPT     0    --  *      lo      0.0.0.0/0            0.0.0.0/0
 ```
 </details>
 
@@ -217,8 +222,8 @@ Chain OUTPUT (policy ACCEPT 0 packets, 0 bytes)
 
 ```
 Chain PREROUTING (policy ACCEPT 0 packets, 0 bytes)
-  pkts bytes target     prot opt in     out     source               destination         
-     0     0 DNAT       17   --  eth1   *       0.0.0.0/0            0.0.0.0/0            udp dpt:10000 to:172.10.0.10:20000
+ pkts bytes target     prot opt in     out     source               destination
+    0     0 DNAT       17   --  eth1   *       0.0.0.0/0            0.0.0.0/0            udp dpt:10000 to:172.10.0.10:20000
 ```
 </details>
 
@@ -270,23 +275,18 @@ root@172.11.0.10's password:
 - Учесть, что запустить новый процесс можно несколькими способами.
 
 ### Решение:
-Реализован скрипт для сборка статистики по запущенным процессам. Для выполнения лабораторной работы использован инструмент `bpftrace`, который запускает `eBPF‑программы` и собирает данные о работе ядра `Linux`. Скрипт подписывается на `tracepoint sched_process_fork`, фиксирующий все события создания новых процессов и потоков (через системные вызовы fork, vfork, clone, posix_spawn). Так как контейнеры не имеют собственного ядра и используют ядро хоста, eBPF всегда работает на уровне ядра хоста. Поэтому в контейнер были проброшены системные каталоги (/sys, /lib/modules, /usr/src) и необходимые права, чтобы bpftrace имел доступ к данным ядра. В результате скрипт собирает статистику именно по процессам хоста, что соответствует принципу работы eBPF: наблюдение ведётся глобально на уровне ядра, независимо от границ контейнера.
-
-### Перед использованием
-Для корректной работы `bpftrace` следует установить на хост-систему заголовки ядра. В том случае, если хост-система - Fedora, то установить можно через `dnf install`:
-```bash
-sudo dnf install kernel-devel-$(uname -r) kernel-headers
-```
-```bash
-ls /usr/src/kernels/$(uname -r)/include/linux/types.h # Проверка наличия заголовков
-```
+Реализован скрипт для сборка статистики по запущенным процессам.
+Для выполнения лабораторной работы использован инструмент `bpftrace`, который запускает `eBPF‑программы` и собирает данные о работе ядра `Linux`.  
+Скрипт подписывается на `tracepoint sched_process_fork`, фиксирующий все события создания новых процессов и потоков (через системные вызовы fork, vfork, clone, posix_spawn).  
+Так как контейнеры не имеют собственного ядра и используют ядро хоста, eBPF всегда работает на уровне ядра хоста.  
+Поэтому в контейнер были проброшены системные каталоги (/sys, /lib/modules, /usr/src) и необходимые права, чтобы bpftrace имел доступ к данным ядра.
 
 ### Использование
 ```bash
-chmod +x /home/Labs/Lab5_eBPF/spawn_statistic.sh
+chmod +x /home/labs/lab5_bpf/stat.sh
 ```
 ```bash
-/home/Labs/Lab5_eBPF/spawn_statistic.sh
+/home/labs/lab5_bpf/stat.sh
 ```
 
 ### Пример вывода
@@ -297,39 +297,18 @@ chmod +x /home/Labs/Lab5_eBPF/spawn_statistic.sh
 Attaching 3 probes...
 Starting process spawn statistics monitoring...
 
-===== 10-minute spawn stats =====
-@spawn[4633, glean.dispatche]: 1
-@spawn[2, kthreadd]: 1
-@spawn[1011, pool-spawner]: 1
-@spawn[102942, bash]: 2
-@spawn[102935, bash]: 2
-@spawn[102925, bash]: 2
-@spawn[2978, pool-spawner]: 2
-@spawn[666, systemd-journal]: 2
-@spawn[103062, StreamT~ns #534]: 3
-@spawn[4638, Socket Thread]: 4
-@spawn[103078, cpuUsage.sh]: 6
-@spawn[103069, cpuUsage.sh]: 6
-@spawn[102960, cpuUsage.sh]: 6
-@spawn[4639, IPDL Background]: 6
-@spawn[103088, cpuUsage.sh]: 6
-@spawn[1156, pool-spawner]: 6
-@spawn[102947, cpuUsage.sh]: 6
-@spawn[103113, cpuUsage.sh]: 6
-@spawn[697, systemd-userdbd]: 6
-@spawn[103122, cpuUsage.sh]: 6
-@spawn[4843, Privileged Cont]: 8
-@spawn[29707, Isolated Web Co]: 10
-@spawn[5271, Isolated Web Co]: 10
-@spawn[30441, Isolated Web Co]: 10
-@spawn[14086, bash]: 11
-@spawn[4763, Renderer]: 12
-@spawn[5229, Isolated Web Co]: 12
-@spawn[13976, code]: 19
-@spawn[4576, firefox]: 19
-@spawn[102900, cpuUsage.sh]: 21
-@spawn[13962, code]: 24
-@spawn[3163, plasmashell]: 25
+===== 10-minute stats gen =====
+@spawn[38507, runc]: 1
+@spawn[38509, runc]: 1
+@spawn[38514, runc:[1:CHILD]]: 1
+@spawn[38314, containerd-shim]: 1
+@spawn[38513, runc:[0:PARENT]]: 1
+@spawn[38515, sh]: 1
+@spawn[38505, runc]: 1
+@spawn[38518, runc:[2:INIT]]: 1
+@spawn[38510, runc]: 2
+@spawn[38515, runc:[2:INIT]]: 4
+@spawn[38503, runc]: 6
 ```
 
 </details>

@@ -59,7 +59,7 @@ done
 # Если маска не указана — определяем её по классу IP
 if [[ -z "$MASK" ]]; then
     # Берём первый октет IP-адреса
-    first_octet=${ip%%.*}
+    first_octet=${IP%%.*}
 
     # Класс A: 1–126 → /8
     if (( first_octet >= 1 && first_octet <= 126 )); then

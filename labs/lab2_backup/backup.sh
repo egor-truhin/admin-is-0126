@@ -16,9 +16,9 @@ if [[ $# -ne 1 ]]; then
     exit 1
 fi
 
-# Сохраняем аргумент в переменную PATH.
+# Сохраняем аргумент в переменную INPUT_PATH.
 # В ней хранится путь к каталогу для резервного копирования.
-PATH="$1"
+INPUT_PATH="$1"
 
 # Проверяем, что путь абсолютный.
 # Абсолютный путь в Linux всегда начинается с "/".
@@ -28,14 +28,14 @@ PATH="$1"
 
 # Пример некорректного:
 # ./data
-if [[ "$PATH" != /* ]]; then
+if [[ "$INPUT_PATH" != /* ]]; then
     echo "Error: path must be absolute"
     exit 1
 fi
 
 # Проверяем, что указанный путь существует и является именно каталогом
-if [[ ! -d "$PATH" ]]; then
-    echo "Error: '$PATH' is not a directory"
+if [[ ! -d "$INPUT_PATH" ]]; then
+    echo "Error: '$INPUT_PATH' is not a directory"
     exit 1
 fi
 
@@ -52,12 +52,12 @@ mkdir -p "$BACKUP_DIR"
 # basename: получает только имя каталога без полного пути.
 # Пример:
 # /home/user/data -> data
-DIR_NAME=$(basename "$PATH")
+DIR_NAME=$(basename "$INPUT_PATH")
 
 # dirname: получает путь до родительского каталога.
 # Пример:
 # /home/user/data -> /home/user
-PARENT_DIR=$(dirname "$PATH")
+PARENT_DIR=$(dirname "$INPUT_PATH")
 
 # Бесконечный цикл.
 # Скрипт будет работать постоянно, создавая новый архив каждые 5 минут.
