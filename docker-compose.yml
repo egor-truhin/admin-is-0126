@@ -1,0 +1,65 @@
+services:
+  # Основной контейнер лабораторных
+  ais-container:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ais-container
+    # Подключаем контейнер к двум сетям
+    # public_net - внешний интерфейс (eth0)
+    # private_net - внутренний интерфейс (eth1)
+    networks:
+      private_net:
+        ipv4_address: 172.11.0.10
+      public_net:
+        ipv4_address: 172.10.0.10
+    # Пробрасываем порт: localhost:8080 - container:80
+    ports:
+      - "8080:80"
+    # Разрешаем интерактивную работу
+    stdin_open: true
+    tty: true
+    # Монтируем volumes
+    volumes:
+      - ./Labs:/home/Labs # Каталог с лабораторными
+      - /etc/localtime:/etc/localtime:ro # Синхронизация времени контейнера с хостом, ro - доступ только для чтения, чтобы избежать изменения файлов хоста
+      - /sys:/sys # Нужно для eBPF
+      - /usr/src:/usr/src:ro  # Kernel headers для eBPF
+      - /lib/modules:/lib/modules:ro # Kernel modules для eBPF
+    # privileged: контейнер получает почти полный доступ к хосту
+    # Нужно для: iptables, eBPF, network namespace
+    privileged: true
+    cap_add:
+      - NET_ADMIN # управление сетью
+      - SYS_RESOURCE # изменение системных лимитов
+      - BPF # eBPF subsystem
+    user: root # Запуск от root
+
+  # Контейнер для тестирования firewall
+  ais-lab4-container:
+    build:
+      context: .
+      dockerfile: labs/lab4_iptables/Dockerfile.tester
+    container_name: ais-lab4-container
+    # Подключён к тем же сетям
+    networks:
+      private_net:
+      public_net:
+    tty: true
+    stdin_open: true
+    command: /bin/bash
+
+# Определение docker-сетей
+networks:
+  # Внешняя сеть
+  public_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.10.0.0/24
+  # Внутренняя сеть
+  private_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.11.0.0/24

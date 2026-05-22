@@ -1,0 +1,20 @@
+# Dockerfile.tester
+# Контейнер используется для тестирования firewall и сетевых правил
+
+FROM debian:12
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Устанавливаем инструменты:
+# curl - HTTP тестирование
+# openssh-client - SSH клиент
+# netcat-openbsd - TCP/UDP тестирование
+RUN apt-get update && \
+    apt-get install -y \
+    curl \
+    openssh-client \
+    netcat-openbsd && \
+    apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# Оставляем контейнер в интерактивном режиме
+CMD ["/bin/bash"]
