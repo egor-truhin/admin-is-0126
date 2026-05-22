@@ -12,8 +12,8 @@
 > ## Стек
 > - Docker Desktop для Windows 4.74.0
 > - Docker 29.4.3
-> - bash 4.4.23
-> - Debian 12 (bash 5.2.15)
+> - bash 4.4.23 в Windows
+> - ОС в контейнере - Debian 12 (bash 5.2.15 в контейнере)
 
 ## Запуск
 Сначала запустить Docker Desktop, в bash перейти в корень проекта.
